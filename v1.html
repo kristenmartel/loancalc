@@ -1,0 +1,401 @@
+<iframe srcdoc="<!DOCTYPE html>
+<html lang=&quot;en&quot;>
+<head>
+  <meta charset=&quot;UTF-8&quot; />
+  <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; />
+  <title>Loan Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+
+    .calculator {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 36px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: #718096;
+      margin-bottom: 28px;
+    }
+
+    .field {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    label span.value-display {
+      font-weight: 700;
+      color: #2b6cb0;
+      background: #ebf4ff;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type=&quot;range&quot;] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=&quot;range&quot;]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #3182ce;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(49,130,206,0.4);
+      transition: transform 0.15s;
+    }
+
+    input[type=&quot;range&quot;]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type=&quot;number&quot;] {
+      width: 90px;
+      padding: 6px 10px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      color: #2d3748;
+      text-align: right;
+      outline: none;
+      transition: border-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    input[type=&quot;number&quot;]:focus {
+      border-color: #3182ce;
+    }
+
+    /* Hide number input arrows */
+    input[type=&quot;number&quot;]::-webkit-inner-spin-button,
+    input[type=&quot;number&quot;]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1.5px solid #edf2f7;
+      margin: 24px 0;
+    }
+
+    .results {
+      background: linear-gradient(135deg, #2b6cb0, #3182ce);
+      border-radius: 12px;
+      padding: 24px;
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .results .label {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .results .monthly {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .results .per-month {
+      font-size: 0.8rem;
+      opacity: 0.75;
+    }
+
+    .breakdown {
+      display: flex;
+      gap: 12px;
+    }
+
+    .breakdown-card {
+      flex: 1;
+      background: #f7fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .breakdown-card .card-label {
+      font-size: 0.75rem;
+      color: #718096;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .breakdown-card .card-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .breakdown-card.interest .card-value {
+      color: #e53e3e;
+    }
+
+    /* Bar chart */
+    .bar-section {
+      margin-top: 20px;
+    }
+
+    .bar-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #718096;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .bar-track {
+      background: #e2e8f0;
+      border-radius: 6px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.5s ease;
+    }
+
+    .bar-fill.principal {
+      background: #3182ce;
+    }
+
+    .bar-fill.interest-bar {
+      background: #fc8181;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 0.75rem;
+      color: #718096;
+      margin-top: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .error {
+      display: none;
+      color: #e53e3e;
+      font-size: 0.8rem;
+      margin-top: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class=&quot;calculator&quot;>
+    <h1>Loan Calculator</h1>
+    <p class=&quot;subtitle&quot;>Estimate your monthly payments instantly.</p>
+
+    <!-- Loan Amount -->
+    <div class=&quot;field&quot;>
+      <label>
+        Loan Amount
+        <span class=&quot;value-display&quot; id=&quot;amountDisplay&quot;>$25,000</span>
+      </label>
+      <div class=&quot;input-row&quot;>
+        <input type=&quot;range&quot; id=&quot;amountSlider&quot; min=&quot;1000&quot; max=&quot;500000&quot; step=&quot;500&quot; value=&quot;25000&quot; />
+        <input type=&quot;number&quot; id=&quot;amountInput&quot; value=&quot;25000&quot; min=&quot;1000&quot; max=&quot;500000&quot; />
+      </div>
+    </div>
+
+    <!-- Interest Rate -->
+    <div class=&quot;field&quot;>
+      <label>
+        Annual Interest Rate
+        <span class=&quot;value-display&quot; id=&quot;rateDisplay&quot;>6.5%</span>
+      </label>
+      <div class=&quot;input-row&quot;>
+        <input type=&quot;range&quot; id=&quot;rateSlider&quot; min=&quot;0.1&quot; max=&quot;30&quot; step=&quot;0.1&quot; value=&quot;6.5&quot; />
+        <input type=&quot;number&quot; id=&quot;rateInput&quot; value=&quot;6.5&quot; min=&quot;0.1&quot; max=&quot;30&quot; step=&quot;0.1&quot; />
+      </div>
+    </div>
+
+    <!-- Loan Term -->
+    <div class=&quot;field&quot;>
+      <label>
+        Loan Term
+        <span class=&quot;value-display&quot; id=&quot;termDisplay&quot;>5 years</span>
+      </label>
+      <div class=&quot;input-row&quot;>
+        <input type=&quot;range&quot; id=&quot;termSlider&quot; min=&quot;1&quot; max=&quot;30&quot; step=&quot;1&quot; value=&quot;5&quot; />
+        <input type=&quot;number&quot; id=&quot;termInput&quot; value=&quot;5&quot; min=&quot;1&quot; max=&quot;30&quot; />
+      </div>
+    </div>
+
+    <hr class=&quot;divider&quot; />
+
+    <!-- Monthly Payment Result -->
+    <div class=&quot;results&quot;>
+      <div class=&quot;label&quot;>Monthly Payment</div>
+      <div class=&quot;monthly&quot; id=&quot;monthlyPayment&quot;>$0.00</div>
+      <div class=&quot;per-month&quot;>per month</div>
+    </div>
+
+    <!-- Breakdown Cards -->
+    <div class=&quot;breakdown&quot;>
+      <div class=&quot;breakdown-card&quot;>
+        <div class=&quot;card-label&quot;>Total Payment</div>
+        <div class=&quot;card-value&quot; id=&quot;totalPayment&quot;>—</div>
+      </div>
+      <div class=&quot;breakdown-card interest&quot;>
+        <div class=&quot;card-label&quot;>Total Interest</div>
+        <div class=&quot;card-value&quot; id=&quot;totalInterest&quot;>—</div>
+      </div>
+    </div>
+
+    <!-- Visual bar -->
+    <div class=&quot;bar-section&quot;>
+      <div class=&quot;bar-label-row&quot;>
+        <span>Principal</span>
+        <span>Interest</span>
+      </div>
+      <div class=&quot;bar-track&quot;>
+        <div class=&quot;bar-fill principal&quot; id=&quot;principalBar&quot; style=&quot;width:70%&quot;></div>
+      </div>
+      <div class=&quot;bar-track&quot;>
+        <div class=&quot;bar-fill interest-bar&quot; id=&quot;interestBar&quot; style=&quot;width:30%&quot;></div>
+      </div>
+      <div class=&quot;legend&quot;>
+        <div class=&quot;legend-item&quot;><div class=&quot;legend-dot&quot; style=&quot;background:#3182ce&quot;></div> Principal</div>
+        <div class=&quot;legend-item&quot;><div class=&quot;legend-dot&quot; style=&quot;background:#fc8181&quot;></div> Interest</div>
+      </div>
+    </div>
+
+    <p class=&quot;error&quot; id=&quot;errorMsg&quot;>Please enter valid values.</p>
+  </div>
+
+  <script>
+    const fmt = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function syncSliderInput(sliderId, inputId, displayId, formatter) {
+      const slider = document.getElementById(sliderId);
+      const input  = document.getElementById(inputId);
+      const display = document.getElementById(displayId);
+
+      slider.addEventListener('input', () => {
+        input.value = slider.value;
+        display.textContent = formatter(slider.value);
+        calculate();
+      });
+
+      input.addEventListener('input', () => {
+        const v = parseFloat(input.value);
+        if (!isNaN(v)) {
+          slider.value = v;
+          display.textContent = formatter(v);
+          calculate();
+        }
+      });
+    }
+
+    syncSliderInput('amountSlider', 'amountInput', 'amountDisplay', v => '$' + parseFloat(v).toLocaleString('en-US'));
+    syncSliderInput('rateSlider',   'rateInput',   'rateDisplay',   v => parseFloat(v).toFixed(1) + '%');
+    syncSliderInput('termSlider',   'termInput',   'termDisplay',   v => parseInt(v) + (parseInt(v) === 1 ? ' year' : ' years'));
+
+    function calculate() {
+      const principal = parseFloat(document.getElementById('amountInput').value);
+      const annualRate = parseFloat(document.getElementById('rateInput').value);
+      const years = parseInt(document.getElementById('termInput').value);
+      const errorEl = document.getElementById('errorMsg');
+
+      if (isNaN(principal) || isNaN(annualRate) || isNaN(years) || principal <= 0 || annualRate <= 0 || years <= 0) {
+        errorEl.style.display = 'block';
+        return;
+      }
+      errorEl.style.display = 'none';
+
+      const r = (annualRate / 100) / 12;
+      const n = years * 12;
+      const monthly = (principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      const total = monthly * n;
+      const interest = total - principal;
+      const principalPct = (principal / total) * 100;
+      const interestPct  = (interest / total) * 100;
+
+      document.getElementById('monthlyPayment').textContent = fmt(monthly);
+      document.getElementById('totalPayment').textContent   = fmt(total);
+      document.getElementById('totalInterest').textContent  = fmt(interest);
+      document.getElementById('principalBar').style.width   = principalPct + '%';
+      document.getElementById('interestBar').style.width    = interestPct  + '%';
+    }
+
+    // Initial calculation
+    calculate();
+  </script>
+</body>
+</html>
+" width="100%" height="750" style="border:none;" loading="lazy"></iframe>
